@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adventure Generator</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 40px 20px;
+        background:
+            radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.85), transparent 28%),
+            radial-gradient(circle at 85% 75%, rgba(160, 208, 235, 0.32), transparent 32%),
+            #DCECF7;
+        color: #264B63;
+        font-family: Georgia, serif;
+        text-align: center;
+    }
+
+    .container {
+        max-width: 750px;
+        margin: auto;
+        padding: 35px;
+        background: rgba(247, 252, 255, 0.92);
+        border: 1px solid #B9D9EC;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(82, 139, 174, 0.22);
+        backdrop-filter: blur(12px);
+    }
+
+    h1 {
+        font-size: 38px;
+        margin-bottom: 10px;
+        background: linear-gradient(90deg, #397DA1, #66AFCF);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .subtitle {
+        color: #668BA3;
+        font-style: italic;
+        margin-bottom: 30px;
+    }
+
+    .question {
+        text-align: left;
+        margin: 22px 0;
+    }
+
+    label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 9px;
+    }
+
+    select {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #99C2DC;
+        border-radius: 8px;
+        background: #F8FCFF;
+        color: #264B63;
+        font-size: 16px;
+    }
+
+    button {
+        margin: 12px 6px;
+        padding: 14px 25px;
+        border: none;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #79BCD8, #A6D8E8);
+        color: #21485E;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: linear-gradient(135deg, #94CDE3, #C5E7F3);
+        transform: translateY(-2px);
+    }
+
+    #result {
+        display: none;
+        margin-top: 30px;
+        padding: 25px;
+        background: #EDF7FC;
+        border: 1px solid #C4DEE9;
+        border-radius: 12px;
+        text-align: left;
+    }
+
+    #result h2 {
+        text-align: center;
+        color: #397DA1;
+    }
+
+    #result h3 {
+        margin-bottom: 5px;
+    }
+
+    #result p, #result li {
+        line-height: 1.6;
+    }
+
+    .tagline {
+        text-align: center;
+        font-style: italic;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 25px;
+        color: #397DA1;
+    }
+
+    .photo-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 25px 0 5px;
+    }
+
+    .photo-strip img,
+    #result-image {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    #result-image {
+        display: none;
+        height: 260px;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .photo-strip {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Find Your Next Adventure</h1>
+
+    <p class="subtitle">
+        The world is waiting. Where will you go?
+    </p>
+
+    <div class="question">
+        <label for="environment">1. What kind of environment calls to you?</label>
+        <select id="environment">
+            <option value="mountains">Mountains</option>
+            <option value="ocean">Ocean and beaches</option>
+            <option value="desert">Deserts and canyons</option>
+            <option value="forest">Forests and wilderness</option>
+            <option value="wildlife">Wildlife and safari</option>
+            <option value="city">Cities and culture</option>
+            <option value="countryside">Countryside and villages</option>
+            <option value="islands">Islands and waterways</option>
+        </select>
+    </div>
+
+    <div class="question">
+        <label for="style">2. What kind of adventure do you want?</label>
+        <select id="style">
+            <option value="exploring">Exploring and discovering</option>
+            <option value="relaxing">Relaxing and unwinding</option>
+            <option value="adrenaline">Adrenaline and excitement</option>
+            <option value="culture">Culture and history</option>
+            <option value="photography">Photography and scenery</option>
+            <option value="food">Food and local flavors</option>
+        </select>
+    </div>
+
+    <div class="question">
+        <label for="budget">3. What is your travel budget?</label>
+        <select id="budget">
+            <option value="low">Under $500</option>
+            <option value="medium">$500–$1,500</option>
+            <option value="high">$1,500+</option>
+            <option value="backpacker">Budget backpacking</option>
+            <option value="premium">$2,500–$5,000</option>
+            <option value="luxury">$5,000+</option>
+        </select>
+    </div>
+
+    <div class="photo-strip" aria-label="Travel inspiration">
+        <img src="images/hike.png" alt="A scenic mountain hike">
+        <img src="images/Reef.png" alt="Clear ocean reef">
+        <img src="images/Petra.png" alt="Ancient Petra">
+    </div>
+
+    <button onclick="generateAdventure()">Generate My Adventure</button>
+    <button onclick="surpriseMe()">Surprise Me!</button>
+
+    <div id="result">
+        <h2 id="destination"></h2>
+        <img id="result-image" alt="">
+        <p class="tagline" id="description"></p>
+
+        <h3>Your Adventure</h3>
+        <p id="activity"></p>
+
+        <h3>Estimated Budget</h3>
+        <p id="cost"></p>
+
+        <h3>What to Pack</h3>
+        <ul id="packing"></ul>
+    </div>
+
+    <a class="back-link" href="travel.html">← Back to the travel website</a>
+
+</div>
+
+<script>
+const adventures = {
+    mountains: {
+        destinations: ["The Dolomites, Italy", "Patagonia, Argentina", "The Swiss Alps"],
+        activities: {
+            exploring: "Explore mountain villages, hike scenic trails, and discover breathtaking viewpoints.",
+            relaxing: "Stay in a mountain cabin, enjoy peaceful views, and spend your days exploring at your own pace.",
+            adrenaline: "Challenge yourself with mountain climbing, challenging hikes, or paragliding.",
+            culture: "Visit mountain villages and learn about regional traditions and history.",
+            photography: "Photograph dramatic peaks, alpine lakes, and changing mountain light.",
+            food: "Taste regional mountain cheeses, breads, and local specialties."
+        },
+        packing: ["Hiking boots", "Warm layers", "Water bottle", "Sunglasses"]
+    },
+
+    ocean: {
+        destinations: ["Great Barrier Reef, Australia", "Costa Rica", "Greek Islands"],
+        activities: {
+            exploring: "Discover coastal villages, snorkel in clear water, and explore hidden beaches.",
+            relaxing: "Spend your days swimming, enjoying the sunshine, and relaxing beside the ocean.",
+            adrenaline: "Try surfing, scuba diving, or kayaking along the coastline.",
+            culture: "Explore maritime history, local traditions, and coastal communities.",
+            photography: "Capture reefs, sunsets, boats, and colorful shoreline scenery.",
+            food: "Enjoy seafood markets and regional dishes from coastal kitchens."
+        },
+        packing: ["Swimsuit", "Sunscreen", "Waterproof bag", "Sandals"]
+    },
+
+    desert: {
+        destinations: ["Wadi Rum, Jordan", "Sahara Desert, Morocco", "Antelope Canyon, Arizona"],
+        activities: {
+            exploring: "Discover incredible rock formations, ancient sites, and desert landscapes.",
+            relaxing: "Watch the sunset over the dunes and enjoy a peaceful night beneath the stars.",
+            adrenaline: "Experience dune adventures, desert hiking, and off-road exploration.",
+            culture: "Tour ancient sites and learn about desert communities and traditions.",
+            photography: "Photograph canyons, dunes, and dramatic desert light.",
+            food: "Sample regional breads, tagines, dates, and desert specialties."
+        },
+        packing: ["Comfortable hiking shoes", "Hat", "Sunscreen", "Lightweight clothing"]
+    },
+
+    forest: {
+        destinations: ["Redwood National Park, California", "Olympic National Park, Washington", "Black Forest, Germany"],
+        activities: {
+            exploring: "Walk beneath towering trees, discover hidden trails, and explore beautiful wilderness.",
+            relaxing: "Enjoy quiet forest walks, peaceful scenery, and time away from everyday distractions.",
+            adrenaline: "Try challenging hikes, mountain biking, or wilderness adventures.",
+            culture: "Learn about local conservation history and communities near the forest.",
+            photography: "Photograph towering trees, misty trails, and wildlife.",
+            food: "Taste regional forest flavors and locally sourced meals."
+        },
+        packing: ["Hiking shoes", "Rain jacket", "Camera", "Reusable water bottle"]
+    },
+
+    wildlife: {
+        destinations: ["Serengeti, Tanzania", "Galápagos Islands, Ecuador", "Kruger National Park, South Africa"],
+        activities: {
+            exploring: "Discover unique ecosystems and observe incredible animals in their natural habitats.",
+            relaxing: "Enjoy scenic wildlife tours and peaceful days surrounded by nature.",
+            adrenaline: "Experience guided safari adventures and exciting wildlife expeditions.",
+            culture: "Meet local communities and learn how culture and conservation work together.",
+            photography: "Photograph wildlife and dramatic landscapes with guidance from local experts.",
+            food: "Sample regional foods while learning about traditions tied to the land."
+        },
+        packing: ["Binoculars", "Camera", "Neutral-colored clothing", "Sunscreen"]
+    },
+
+    city: {
+        destinations: ["Tokyo, Japan", "Rome, Italy", "Mexico City, Mexico"],
+        activities: {
+            exploring: "Wander distinctive neighborhoods and discover landmarks, markets, and hidden streets.",
+            relaxing: "Enjoy café days, scenic overlooks, parks, and unhurried city strolls.",
+            adrenaline: "Join fast-paced bike tours, rooftops, and guided urban adventures.",
+            culture: "Visit museums, historic districts, theaters, and cultural landmarks.",
+            photography: "Photograph architecture, street scenes, and changing city light.",
+            food: "Take a market tour and taste signature dishes at local restaurants."
+        },
+        packing: ["Comfortable walking shoes", "Day bag", "Phone charger", "Travel adapter"]
+    },
+
+    countryside: {
+        destinations: ["Tuscany, Italy", "Cotswolds, England", "Blue Ridge Mountains, USA"],
+        activities: {
+            exploring: "Explore country roads, small villages, farms, and scenic trails.",
+            relaxing: "Stay at a cozy inn and enjoy slow mornings and peaceful landscapes.",
+            adrenaline: "Try mountain biking, horseback riding, or challenging countryside hikes.",
+            culture: "Visit local festivals, historic estates, and traditional craft workshops.",
+            photography: "Capture rolling landscapes, rural architecture, and village life.",
+            food: "Visit farms and vineyards and enjoy regional dishes."
+        },
+        packing: ["Walking shoes", "Light jacket", "Camera", "Reusable water bottle"]
+    },
+
+    islands: {
+        destinations: ["Maui, Hawaii", "Sicily, Italy", "Amalfi Coast, Italy"],
+        activities: {
+            exploring: "Explore coastal trails, harbors, villages, and hidden swimming spots.",
+            relaxing: "Enjoy island beaches, sunsets, and unhurried days near the water.",
+            adrenaline: "Try sailing, windsurfing, diving, or cliffside hiking.",
+            culture: "Discover island history, traditional music, and local heritage sites.",
+            photography: "Photograph dramatic coastlines, harbors, and tropical scenery.",
+            food: "Taste local seafood and island specialties at waterfront markets."
+        },
+        packing: ["Swimsuit", "Sunscreen", "Sandals", "Dry bag"]
+    }
+};
+
+const environmentImages = {
+    mountains: "images/hike.png",
+    ocean: "images/Reef.png",
+    desert: "images/antelope.png",
+    forest: "images/RedWood.png",
+    wildlife: "images/Safari.png",
+    city: "images/Petra.png",
+    countryside: "images/RedWood.png",
+    islands: "images/Reef.png"
+};
+
+function generateAdventure() {
+    const environment = document.getElementById("environment").value;
+    const style = document.getElementById("style").value;
+    const budget = document.getElementById("budget").value;
+
+    const adventure = adventures[environment];
+
+    const budgetDestinationIndex = {
+        low: 2,
+        backpacker: 2,
+        medium: 1,
+        premium: 1,
+        high: 0,
+        luxury: 0
+    };
+    const destinationIndex = budgetDestinationIndex[budget];
+
+    const destination = adventure.destinations[destinationIndex];
+
+    let cost;
+
+    if (budget === "low" || budget === "backpacker") {
+        cost = "Under $500. Consider a nearby destination, camping, or a budget-friendly road trip. Transportation and lodging will affect your total.";
+    } else if (budget === "medium") {
+        cost = "$500–$1,500. Consider affordable lodging, local experiences, and a carefully planned trip.";
+    } else if (budget === "premium") {
+        cost = "$2,500–$5,000. Consider upgraded lodging, guided excursions, and additional local experiences.";
+    } else if (budget === "luxury") {
+        cost = "$5,000+. Consider premium accommodations, private guides, and extended travel.";
+    } else {
+        cost = "$1,500+. Consider a longer trip, unique accommodations, and guided experiences.";
+    }
+
+    document.getElementById("destination").textContent = destination;
+    const resultImage = document.getElementById("result-image");
+    resultImage.src = environmentImages[environment];
+    resultImage.alt = destination;
+    resultImage.style.display = "block";
+
+    document.getElementById("description").textContent =
+        "Your next adventure is waiting.";
+
+    document.getElementById("activity").textContent =
+        adventure.activities[style];
+
+    document.getElementById("cost").textContent = cost;
+
+    const packingList = document.getElementById("packing");
+    packingList.innerHTML = "";
+
+    adventure.packing.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        packingList.appendChild(li);
+    });
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+}
+
+function surpriseMe() {
+    const environments = ["mountains", "ocean", "desert", "forest", "wildlife", "city", "countryside", "islands"];
+    const styles = ["exploring", "relaxing", "adrenaline", "culture", "photography", "food"];
+    const budgets = ["low", "medium", "high", "backpacker", "premium", "luxury"];
+
+    document.getElementById("environment").value =
+        environments[Math.floor(Math.random() * environments.length)];
+
+    document.getElementById("style").value =
+        styles[Math.floor(Math.random() * styles.length)];
+
+    document.getElementById("budget").value =
+        budgets[Math.floor(Math.random() * budgets.length)];
+
+    generateAdventure();
+}
+</script>
+
+</body>
+</html>
